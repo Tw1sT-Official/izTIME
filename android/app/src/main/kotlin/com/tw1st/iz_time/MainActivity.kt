@@ -1,12 +1,15 @@
 package com.tw1st.iz_time
 
 import android.Manifest
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,24 +19,30 @@ import android.provider.Settings
 import android.view.View
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     companion object {
         private const val CHANNEL = "com.tw1st.iz_time/native"
         private const val REQ_POST_NOTIF = 101
+        private const val REQ_PICK_RINGTONE = 202
     }
 
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var introPlayer: MediaPlayer? = null
+    private var pendingRingtoneResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyFullScreenImmersive()
         AlarmScheduler.scheduleAllTasks(this)
+        WakeAlarmStorage.rescheduleAll(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -249,6 +258,125 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
 
+                "openAppSettings" -> {
+                    val intent = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null)
+                    )
+                    startActivity(intent)
+                    result.success(true)
+                }
+
+                // --- Official Tw1sT Intro Master Audio ---
+                "playIntroAudio" -> {
+                    try {
+                        introPlayer?.release()
+                        introPlayer = MediaPlayer.create(this, R.raw.twist_intro)?.apply {
+                            setOnCompletionListener { it.release() }
+                            start()
+                        }
+                        result.success(true)
+                    } catch (_: Throwable) {
+                        result.success(false)
+                    }
+                }
+
+                "stopIntroAudio" -> {
+                    try {
+                        introPlayer?.stop()
+                        introPlayer?.release()
+                        introPlayer = null
+                    } catch (_: Throwable) {}
+                    result.success(true)
+                }
+
+                // --- Share izTIME! APK ---
+                "shareAppApk" -> {
+                    ioExecutor.execute {
+                        try {
+                            val src = File(applicationInfo.sourceDir)
+                            val out = File(cacheDir, "izTIME_v0.3.apk")
+                            src.copyTo(out, overwrite = true)
+                            mainHandler.post {
+                                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", out)
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/vnd.android.package-archive"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                startActivity(Intent.createChooser(intent, "Share izTIME! APK"))
+                                result.success(true)
+                            }
+                        } catch (_: Throwable) {
+                            mainHandler.post { result.success(false) }
+                        }
+                    }
+                }
+
+                // --- Wake-Up Alarm Clock ---
+                "getAlarms" -> {
+                    result.success(WakeAlarmStorage.getAll(this).map { it.toMap() })
+                }
+
+                "saveAlarm" -> {
+                    val id = call.argument<Int>("id") ?: 0
+                    val hour = call.argument<Int>("hour") ?: 7
+                    val minute = call.argument<Int>("minute") ?: 0
+                    val label = call.argument<String>("label") ?: "Alarm"
+                    val enabled = call.argument<Boolean>("enabled") ?: true
+                    val days = (call.argument<List<Int>>("repeatDays") ?: emptyList())
+                    val ringtoneUri = call.argument<String>("ringtoneUri") ?: ""
+                    val ringtoneTitle = call.argument<String>("ringtoneTitle") ?: "Default Alarm"
+                    val vibrate = call.argument<Boolean>("vibrate") ?: true
+                    val snoozeMinutes = call.argument<Int>("snoozeMinutes") ?: 5
+
+                    val saved = WakeAlarmStorage.upsert(
+                        this,
+                        WakeAlarm(
+                            id = id,
+                            hour = hour,
+                            minute = minute,
+                            label = label,
+                            enabled = enabled,
+                            repeatDays = days,
+                            ringtoneUri = ringtoneUri,
+                            ringtoneTitle = ringtoneTitle,
+                            vibrate = vibrate,
+                            snoozeMinutes = snoozeMinutes
+                        )
+                    )
+                    result.success(saved.toMap())
+                }
+
+                "toggleAlarm" -> {
+                    val id = call.argument<Int>("id") ?: -1
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    val updated = WakeAlarmStorage.toggle(this, id, enabled)
+                    result.success(updated?.toMap())
+                }
+
+                "deleteAlarm" -> {
+                    val id = call.argument<Int>("id") ?: -1
+                    WakeAlarmStorage.delete(this, id)
+                    result.success(true)
+                }
+
+                "pickRingtone" -> {
+                    val currentUri = call.argument<String>("currentUri") ?: ""
+                    pendingRingtoneResult = result
+                    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select Alarm Ringtone")
+                        if (currentUri.isNotBlank()) {
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(currentUri))
+                        }
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, REQ_PICK_RINGTONE)
+                }
+
                 else -> result.notImplemented()
             }
         }
@@ -310,7 +438,32 @@ class MainActivity : FlutterActivity() {
         return list
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_PICK_RINGTONE) {
+            val res = pendingRingtoneResult
+            pendingRingtoneResult = null
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                @Suppress("DEPRECATION")
+                val uri = data.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                if (uri != null) {
+                    val ringtone = RingtoneManager.getRingtone(this, uri)
+                    val title = try { ringtone?.getTitle(this) ?: "Custom Ringtone" } catch (_: Throwable) { "Custom Ringtone" }
+                    res?.success(mapOf("uri" to uri.toString(), "title" to title))
+                } else {
+                    res?.success(null)
+                }
+            } else {
+                res?.success(null)
+            }
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onDestroy() {
+        try { introPlayer?.release() } catch (_: Throwable) {}
         ioExecutor.shutdownNow()
         super.onDestroy()
     }

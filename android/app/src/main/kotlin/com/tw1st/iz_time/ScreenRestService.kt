@@ -183,8 +183,12 @@ class ScreenRestService : Service() {
         val timeStr = formatRemaining(remainingMs)
         val statusText = if (isPaused) "Paused • $timeStr remaining" else "$timeStr until Screen Rest"
 
+        val largeIcon = android.graphics.BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+
         return NotificationCompat.Builder(this, CHANNEL_REST_SERVICE)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notif_iztime)
+            .setLargeIcon(largeIcon)
+            .setColor(0xFFFF1A2E.toInt())
             .setContentTitle("izTIME! Screen Rest")
             .setContentText(statusText)
             .setOngoing(true)

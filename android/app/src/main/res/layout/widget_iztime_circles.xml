@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/circle_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/circle_empty_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="izTIME! • Tap to add daily apps"
+        android:textColor="#FF8E8E93"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/circle_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Slot 0 -->
+        <LinearLayout android:id="@+id/slot_0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+            <ImageView android:id="@+id/slot_icon_0" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/slot_lbl_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textSize="9.5sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Slot 1 -->
+        <LinearLayout android:id="@+id/slot_1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+            <ImageView android:id="@+id/slot_icon_1" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/slot_lbl_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textSize="9.5sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Slot 2 -->
+        <LinearLayout android:id="@+id/slot_2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+            <ImageView android:id="@+id/slot_icon_2" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/slot_lbl_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textSize="9.5sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Slot 3 -->
+        <LinearLayout android:id="@+id/slot_3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+            <ImageView android:id="@+id/slot_icon_3" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/slot_lbl_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textSize="9.5sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Slot 4 -->
+        <LinearLayout android:id="@+id/slot_4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+            <ImageView android:id="@+id/slot_icon_4" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/slot_lbl_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textSize="9.5sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Slot 5 -->
+        <LinearLayout android:id="@+id/slot_5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+            <ImageView android:id="@+id/slot_icon_5" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/slot_lbl_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textSize="9.5sp" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -18,6 +18,7 @@ class IzTimeWidgetProvider : AppWidgetProvider() {
         const val EXTRA_TASK_ID = "extra_task_id"
 
         fun refreshAllWidgets(context: Context) {
+            IzTimeCircleWidgetProvider.refreshAllCircleWidgets(context)
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, IzTimeWidgetProvider::class.java)
             val ids = appWidgetManager.getAppWidgetIds(component)

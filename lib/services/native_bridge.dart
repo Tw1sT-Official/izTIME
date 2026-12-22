@@ -191,6 +191,62 @@ class PermissionsStatus {
   bool get restTimerReady => overlay && deviceAdmin;
 }
 
+class WakeAlarmItem {
+  final int id;
+  final int hour;
+  final int minute;
+  final String label;
+  final bool enabled;
+  final List<int> repeatDays; // 1=Mon..7=Sun
+  final String ringtoneUri;
+  final String ringtoneTitle;
+  final bool vibrate;
+  final int snoozeMinutes;
+
+  const WakeAlarmItem({
+    this.id = 0,
+    required this.hour,
+    required this.minute,
+    this.label = 'Alarm',
+    this.enabled = true,
+    this.repeatDays = const [],
+    this.ringtoneUri = '',
+    this.ringtoneTitle = 'Default Alarm',
+    this.vibrate = true,
+    this.snoozeMinutes = 5,
+  });
+
+  factory WakeAlarmItem.fromMap(Map<dynamic, dynamic> m) {
+    final daysRaw = m['repeatDays'] as List<dynamic>? ?? const [];
+    return WakeAlarmItem(
+      id: (m['id'] as num?)?.toInt() ?? 0,
+      hour: (m['hour'] as num?)?.toInt() ?? 7,
+      minute: (m['minute'] as num?)?.toInt() ?? 0,
+      label: (m['label'] as String?) ?? 'Alarm',
+      enabled: (m['enabled'] as bool?) ?? true,
+      repeatDays: daysRaw.map((e) => (e as num).toInt()).toList(),
+      ringtoneUri: (m['ringtoneUri'] as String?) ?? '',
+      ringtoneTitle: (m['ringtoneTitle'] as String?) ?? 'Default Alarm',
+      vibrate: (m['vibrate'] as bool?) ?? true,
+      snoozeMinutes: (m['snoozeMinutes'] as num?)?.toInt() ?? 5,
+    );
+  }
+
+  String get formattedTime {
+    final isPm = hour >= 12;
+    final h12 = hour % 12 == 0 ? 12 : hour % 12;
+    return '${h12.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} ${isPm ? 'PM' : 'AM'}';
+  }
+
+  String get repeatSummary {
+    if (repeatDays.isEmpty) return 'Once';
+    if (repeatDays.length == 7) return 'Every day';
+    const names = {1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 7: 'Sun'};
+    final sorted = [...repeatDays]..sort();
+    return sorted.map((d) => names[d] ?? '').join(', ');
+  }
+}
+
 class NativeBridge {
   static const _channel = MethodChannel('com.tw1st.iz_time/native');
 
@@ -307,4 +363,62 @@ class NativeBridge {
       _channel.invokeMethod('requestDeviceAdmin');
   static Future<void> requestDndAccess() =>
       _channel.invokeMethod('requestDndAccess');
+  static Future<void> openAppSettings() =>
+      _channel.invokeMethod('openAppSettings');
+
+  static Future<void> playIntroAudio() async {
+    try { await _channel.invokeMethod('playIntroAudio'); } catch (_) {}
+  }
+
+  static Future<void> stopIntroAudio() async {
+    try { await _channel.invokeMethod('stopIntroAudio'); } catch (_) {}
+  }
+
+  static Future<bool> shareAppApk() async {
+    try {
+      return (await _channel.invokeMethod<bool>('shareAppApk')) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<List<WakeAlarmItem>> getAlarms() async {
+    final res = await _channel.invokeMethod<List<dynamic>>('getAlarms');
+    if (res == null) return [];
+    return res.map((e) => WakeAlarmItem.fromMap(e as Map<dynamic, dynamic>)).toList();
+  }
+
+  static Future<void> saveAlarm(WakeAlarmItem alarm) async {
+    await _channel.invokeMethod('saveAlarm', {
+      'id': alarm.id,
+      'hour': alarm.hour,
+      'minute': alarm.minute,
+      'label': alarm.label,
+      'enabled': alarm.enabled,
+      'repeatDays': alarm.repeatDays,
+      'ringtoneUri': alarm.ringtoneUri,
+      'ringtoneTitle': alarm.ringtoneTitle,
+      'vibrate': alarm.vibrate,
+      'snoozeMinutes': alarm.snoozeMinutes,
+    });
+  }
+
+  static Future<void> toggleAlarm(int id, bool enabled) async {
+    await _channel.invokeMethod('toggleAlarm', {'id': id, 'enabled': enabled});
+  }
+
+  static Future<void> deleteAlarm(int id) async {
+    await _channel.invokeMethod('deleteAlarm', {'id': id});
+  }
+
+  static Future<Map<String, String>?> pickRingtone(String currentUri) async {
+    final res = await _channel.invokeMethod<Map<dynamic, dynamic>>('pickRingtone', {
+      'currentUri': currentUri,
+    });
+    if (res == null) return null;
+    return {
+      'uri': (res['uri'] as String?) ?? '',
+      'title': (res['title'] as String?) ?? 'Custom Ringtone',
+    };
+  }
 }

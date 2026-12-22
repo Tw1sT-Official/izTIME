@@ -77,8 +77,10 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFF27272F)),
               ),
-              child: Column(
-                children: [
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
                   // Alert Countdown Slider
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -146,7 +148,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                     value: _settings.pauseMediaOnSleep,
                     onChanged: (v) => _updateSettings(_settings.copyWith(pauseMediaOnSleep: v)),
                   ),
-                ],
+                  ],
+                ),
               ),
             ),
 
@@ -175,8 +178,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             ),
             const SizedBox(height: 8),
             _permCard(
-              title: 'Do Not Disturb Access',
-              subtitle: 'Allows izTIME! to silence notifications when you fall asleep',
+              title: 'Do Not Disturb Override',
+              subtitle: 'Silences alerts on Screen Rest AND lets Wake-Up Alarms ring loud through DND',
               granted: _perms.dndAccess,
               onTap: () async {
                 await NativeBridge.requestDndAccess();
@@ -203,11 +206,23 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
               },
             ),
 
-            const SizedBox(height: 28),
-            Center(
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: NativeBridge.openAppSettings,
+              icon: const Icon(Icons.settings_applications_outlined, size: 18),
+              label: const Text('Open Android System App Settings'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white70,
+                side: const BorderSide(color: Color(0xFF27272F)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+            const Center(
               child: Text(
-                'izTIME! v0.2 • by TW1ST',
-                style: const TextStyle(color: Color(0xFF52525B), fontSize: 12),
+                'izTIME! v0.3 • by TW1ST',
+                style: TextStyle(color: Color(0xFF52525B), fontSize: 12),
               ),
             ),
           ],

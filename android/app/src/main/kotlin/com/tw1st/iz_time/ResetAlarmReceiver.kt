@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 
@@ -72,8 +73,12 @@ class ResetAlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val largeIcon = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+
         val notif = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notif_iztime)
+            .setLargeIcon(largeIcon)
+            .setColor(0xFFFF1A2E.toInt())
             .setContentTitle("izTIME! • $appName")
             .setContentText("Resets in $timeLeft — don't miss your dailies!")
             .setPriority(NotificationCompat.PRIORITY_HIGH)

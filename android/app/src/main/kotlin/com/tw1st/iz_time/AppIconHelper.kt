@@ -157,4 +157,54 @@ object AppIconHelper {
         canvas.drawText(initial, NORMALIZED_SIZE / 2f, y, textPaint)
         return bmp
     }
+
+    /**
+     * Renders the app icon clipped to a crisp circle surrounded by a colored status border ring.
+     * Used by the Horizontal Circular-Icon Widget.
+     */
+    fun getCircularRingBitmap(
+        context: Context,
+        packageName: String,
+        appName: String,
+        borderColor: Int,
+        isCompleted: Boolean
+    ): Bitmap {
+        val size = 128
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val cx = size / 2f
+        val cy = size / 2f
+        val strokeW = 9f
+        val innerRadius = (size / 2f) - strokeW - 3f
+
+        // Dark obsidian backing circle
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#FF14141C")
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(cx, cy, innerRadius + 2f, bgPaint)
+
+        // Draw circular-clipped app icon
+        val src = getNormalizedIconBitmap(context, packageName, appName)
+        val clipPath = Path().apply {
+            addCircle(cx, cy, innerRadius, Path.Direction.CW)
+        }
+        canvas.save()
+        canvas.clipPath(clipPath)
+        val destRect = RectF(cx - innerRadius, cy - innerRadius, cx + innerRadius, cy + innerRadius)
+        val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            alpha = if (isCompleted) 155 else 255
+        }
+        canvas.drawBitmap(src, null, destRect, iconPaint)
+        canvas.restore()
+
+        // Outer color-coded status border ring
+        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = borderColor
+            style = Paint.Style.STROKE
+            strokeWidth = strokeW
+        }
+        canvas.drawCircle(cx, cy, (size / 2f) - (strokeW / 2f) - 1f, ringPaint)
+        return out
+    }
 }
