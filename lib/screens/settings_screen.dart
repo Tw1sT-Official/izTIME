@@ -221,7 +221,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             const SizedBox(height: 24),
             const Center(
               child: Text(
-                'izTIME! v0.3 • by TW1ST',
+                'izTIME! v0.3.1 • by TW1ST',
                 style: TextStyle(color: Color(0xFF52525B), fontSize: 12),
               ),
             ),

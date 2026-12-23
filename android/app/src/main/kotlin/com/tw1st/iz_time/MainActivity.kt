@@ -295,7 +295,7 @@ class MainActivity : FlutterActivity() {
                     ioExecutor.execute {
                         try {
                             val src = File(applicationInfo.sourceDir)
-                            val out = File(cacheDir, "izTIME_v0.3.apk")
+                            val out = File(cacheDir, "izTIME_v0.3.1.apk")
                             src.copyTo(out, overwrite = true)
                             mainHandler.post {
                                 val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", out)

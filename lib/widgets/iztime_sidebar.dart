@@ -72,7 +72,7 @@ class _IzTimeSidebarState extends State<IzTimeSidebar> {
                       border: Border.all(color: _kRed.withValues(alpha: 0.5)),
                     ),
                     child: const Text(
-                      'v0.3',
+                      'v0.3.1',
                       style: TextStyle(
                         color: _kRed,
                         fontSize: 11,

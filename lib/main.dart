@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/alarm_clock_screen.dart';
@@ -7,6 +8,8 @@ import 'screens/settings_screen.dart';
 import 'services/native_bridge.dart';
 import 'widgets/iztime_sidebar.dart';
 import 'widgets/twist_splash_screen.dart';
+
+final AudioPlayer _introPlayer = AudioPlayer();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,10 +37,14 @@ class IzTimeApp extends StatelessWidget {
       ),
       home: showSplash
           ? Tw1sTSplashScreen(
-              logoAssetPath: 'assets/twist_logo.png',
+              logoAssetPath: 'assets/twist-logo-web.png',
               nextScreen: shell,
-              onStartAudio: NativeBridge.playIntroAudio,
-              onStopAudio: NativeBridge.stopIntroAudio,
+              onStartAudio: () {
+                _introPlayer.play(AssetSource('twist_intro_audio.wav'));
+              },
+              onStopAudio: () {
+                _introPlayer.stop();
+              },
             )
           : shell,
     );
@@ -81,7 +88,7 @@ class _IzTimeShellState extends State<_IzTimeShell> {
           children: [
             Image.asset('assets/icon/iztime_icon.png', width: 32, height: 32),
             const SizedBox(width: 10),
-            const Text('izTIME! v0.3', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            const Text('izTIME! v0.3.1', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
           ],
         ),
         content: Column(

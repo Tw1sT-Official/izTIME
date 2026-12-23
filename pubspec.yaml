@@ -1,7 +1,7 @@
 name: iz_time
 description: "izTIME! — Daily Resets, Wake-Up Alarm Clock & Screen Rest Timer by Tw1sT"
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.3.1+4
 
 environment:
   sdk: ^3.13.7
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -20,3 +21,5 @@ flutter:
   assets:
     - assets/icon/
     - assets/twist_logo.png
+    - assets/twist-logo-web.png
+    - assets/twist_intro_audio.wav
